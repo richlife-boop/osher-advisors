@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>אושר פיננסי · ככה זה נראה בפועל</title>
+<link rel="preconnect" href="https://script.google.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Hebrew:wght@300;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+  body{margin:0;background:#f4f0e9;color:#3a3a31;font-family:'Noto Sans Hebrew',Arial,sans-serif;font-weight:300}
+  .wrap{max-width:760px;margin:0 auto;padding:32px 18px 60px}
+  .brand{font-weight:500;letter-spacing:.5px;color:#585b4d;font-size:15px;margin-bottom:22px}
+  h1{font-weight:500;font-size:26px;line-height:1.35;margin:0 0 10px}
+  p{font-size:16px;line-height:1.7;margin:0 0 18px}
+  .line{width:56px;height:3px;background:#e4b48a;border-radius:3px;margin:0 0 20px}
+  video{width:100%;border-radius:14px;background:#3a3a31;display:block;margin:0 0 24px}
+  .cta{max-width:460px;margin:0 auto}
+  button{display:block;width:100%;padding:15px;border:0;border-radius:999px;background:#3a3a31;color:#fff;font:inherit;font-weight:500;font-size:17px;cursor:pointer}
+  .small{font-size:13px;color:#585b4d;margin-top:12px;line-height:1.6;text-align:center}
+  .hide{display:none}
+</style>
+</head>
+<body><div class="wrap">
+<div class="brand">אושר פיננסי</div>
+<h1 id="h">ככה זה נראה בפועל</h1><div class="line"></div>
+<p>3 דקות, מסך אחרי מסך, על תיק הדגמה.</p>
+<video id="v" controls playsinline preload="metadata" poster="poster.jpg"><source src="demo.mp4" type="video/mp4"></video>
+<div class="cta" id="ask">
+  <button id="call">רוצה לראות את זה על תיק שלי</button>
+  <div class="small">נחזור אליך לתאם שיחה קצרה.</div>
+</div>
+<div class="cta hide" id="thanks"><h1>קיבלתי, תודה</h1><div class="line"></div><p>נחזור אליך בקרוב לתאם שיחה.</p></div>
+<div class="cta hide" id="err"><p>משהו לא עבד. אפשר פשוט להשיב למייל שקיבלת, ונחזור אליך.</p></div>
+</div>
+<script>
+(function(){
+  var API = 'https://script.google.com/macros/s/AKfycbyHJjU8naUtXcqpPKb4nq2DW_9t-ldMPRcMeQFzdbZ6dMjWzWDG6GRAhu5zMPNU991h/exec';
+  var q = new URLSearchParams(location.search);
+  var t = q.get('t') || '', m = (q.get('m') || '').slice(0, 20), interest = q.get('interest') || '';
+  var n = '';
+  try { n = decodeURIComponent((location.hash.match(/n=([^&]*)/) || [])[1] || ''); } catch (e) {}
+  n = n.replace(/[<>]/g, '').slice(0, 30);
+  if (n) document.getElementById('h').textContent = n + ', ככה זה נראה בפועל';
+  function post(o, cors) {
+    return fetch(API, { method: 'POST', body: new URLSearchParams(o), keepalive: true, mode: cors ? 'cors' : 'no-cors' });
+  }
+  if (t) { try { post({ mode: 'watch', t: t, m: m, pct: 0 }).catch(function(){}); } catch (e) {} }
+  var v = document.getElementById('v'), marks = [25, 50, 75, 95], hit = {};
+  v.addEventListener('timeupdate', function(){
+    if (!t || !v.duration) return;
+    var pct = v.currentTime / v.duration * 100;
+    marks.forEach(function(k){ if (pct >= k && !hit[k]) { hit[k] = 1; post({ mode: 'watch', t: t, m: m, pct: k }).catch(function(){}); } });
+  });
+  function show(id) { ['ask','thanks','err'].forEach(function(x){ document.getElementById(x).className = 'cta' + (x === id ? '' : ' hide'); }); }
+  document.getElementById('call').addEventListener('click', function(){
+    if (!t) { show('err'); return; }
+    show('thanks');
+    post({ mode: 'call', t: t, m: m, interest: interest }, true)
+      .then(function(r){ return r.json(); })
+      .then(function(d){ if (!d || !d.ok) show('err'); })
+      .catch(function(){ show('err'); });
+  });
+})();
+</script>
+</body>
+</html>
